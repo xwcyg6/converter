@@ -1,0 +1,56 @@
+// @see - https://www.electron.build/configuration/configuration
+{
+  $schema: "https://raw.githubusercontent.com/electron-userland/electron-builder/master/packages/app-builder-lib/scheme.json",
+  appId: "YourAppID",
+  asar: true,
+  productName: "Pixel Converter",
+  directories: {
+    output: "release/${version}",
+  },
+  files: ["dist/**/*", "dist-electron/**/*", "package.json", "build/"],
+  asarUnpack: [
+    "node_modules/sharp/**",
+    "node_modules/@img/**",
+    "dist-electron/preload.mjs",
+  ],
+  mac: {
+    icon: 'build/icon.icns',
+    target: {
+      target: "dmg",
+      arch: ["arm64"],
+    },
+    extraResources: [
+      {
+        from: "node_modules/@img/sharp-libvips-darwin-arm64/lib/",
+        to: "lib",
+        filter: ["**/*"],
+      },
+    ],
+  },
+  win: {
+    icon: "build/icon.ico",
+    target: [
+      {
+        target: "nsis",
+        arch: ["x64"]
+      }
+    ],
+    signAndEditExecutable: false,
+    verifyUpdateCodeSignature: false,
+    artifactName: "${productName}-Windows-${version}-Setup.${ext}"
+  },
+  nsis: {
+    deleteAppDataOnUninstall: false,
+    oneClick: false,
+    perMachine: true,
+    allowToChangeInstallationDirectory: true,
+    createDesktopShortcut: true,
+    createStartMenuShortcut: true,
+    shortcutName: "Pixel Converter",
+    menuCategory: true,
+  },
+  linux: {
+    target: ["AppImage"],
+    artifactName: "${productName}-Linux-${version}.${ext}",
+  },
+}
